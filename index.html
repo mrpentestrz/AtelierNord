@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Nord — A Workshop in Six Movements</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --bg-warm: #ebe7dd;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-faded: #8a8580;
+    --accent: #c8553d;
+    --accent-soft: #e8b8a8;
+    --line: rgba(26, 26, 26, 0.08);
+    --line-strong: rgba(26, 26, 26, 0.2);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  /* Custom cursor — always visible on light AND dark backgrounds */
+  .cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: #c8553d;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
+    box-shadow: 0 0 0 1.5px #1a1a1a, 0 0 12px rgba(0,0,0,0.4);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid #c8553d;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.6), inset 0 0 0 1px rgba(255,255,255,0.3);
+  }
+  /* Cursor stays visible at all times — only the ring grows on hover */
+  .cursor.hover { transform: translate(-50%, -50%) scale(1.3); }
+  .cursor-ring.hover { width: 56px; height: 56px; border-color: #c8553d; border-width: 2px; }
+
+  /* Loading overlay */
+  .loader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  .loader.hidden { opacity: 0; pointer-events: none; }
+  .loader-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+  }
+  .loader-bar {
+    position: fixed;
+    bottom: 40px;
+    left: 40px;
+    right: 40px;
+    height: 1px;
+    background: var(--line);
+  }
+  .loader-bar-fill {
+    height: 100%;
+    background: var(--ink);
+    width: 0;
+    transition: width 0.3s ease;
+  }
+
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    mix-blend-mode: difference;
+    color: white;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .nav-links a {
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+  .nav-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+
+  /* Section structure */
+  section {
+    position: relative;
+    min-height: 100vh;
+    padding: 120px 40px 80px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 80px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+  }
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(24px, 3vw, 36px);
+    letter-spacing: -0.01em;
+  }
+
+  /* Movement 1: Particle Identity */
+  #hero {
+    height: 100vh;
+    padding: 0;
+    overflow: hidden;
+    background: #0a0a0a;
+    color: var(--bg);
+  }
+  #particle-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px;
+    pointer-events: none;
+  }
+  .hero-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(245, 243, 238, 0.5);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero-tagline {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.2;
+    max-width: 600px;
+    font-style: italic;
+  }
+  .hero-hint {
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(245, 243, 238, 0.4);
+    text-transform: uppercase;
+  }
+
+  /* Movement 2: Manifesto */
+  #manifesto {
+    background: var(--bg);
+    padding: 160px 40px;
+  }
+  .manifesto-text {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(40px, 6vw, 88px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 1400px;
+    font-variation-settings: "opsz" 144, "wght" 300;
+  }
+  .manifesto-text .word {
+    display: inline-block;
+    transition: font-variation-settings 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, font-variation-settings;
+  }
+  .manifesto-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* Movement 3: The Crystal Ball - Work */
+  #work {
+    background: var(--bg-warm);
+    min-height: 120vh;
+    padding: 120px 40px;
+  }
+  .constellation {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    margin-top: 40px;
+  }
+  .project-card {
+    position: absolute;
+    width: 280px;
+    padding: 24px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s, z-index 0s;
+    cursor: none;
+    transform-origin: center;
+  }
+  .project-card:hover {
+    z-index: 10;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  }
+  .project-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .project-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .project-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .project-tags {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .project-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+  }
+
+  /* Movement 4: Live Metrics */
+  #metrics {
+    background: #0a0a0a;
+    color: var(--bg);
+    padding: 120px 40px;
+  }
+  #metrics .section-title { color: var(--bg); }
+  #metrics .section-header { border-bottom-color: rgba(255,255,255,0.1); }
+  #metrics .section-number { color: rgba(245,243,238,0.4); }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .metric {
+    background: #0a0a0a;
+    padding: 32px 28px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(245,243,238,0.5);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .metric-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-trend {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent-soft);
+    margin-top: 8px;
+  }
+  .metric-spark {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    opacity: 0.4;
+  }
+  .metric-pulse {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+  }
+
+  /* Movement 5: Playground */
+  #playground {
+    background: var(--bg);
+    padding: 120px 40px;
+  }
+  .playground-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 40px;
+    min-height: 500px;
+  }
+  .playground-input-area {
+    border: 1px solid var(--line);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .playground-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .playground-prompt {
+    width: 100%;
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--ink);
+    resize: none;
+    outline: none;
+    cursor: none;
+  }
+  .playground-prompt::placeholder { color: var(--ink-faded); font-style: italic; }
+  .playground-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .suggestion {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 6px 10px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .suggestion:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .playground-button {
+    margin-top: 24px;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    align-self: flex-start;
+    transition: background 0.2s;
+  }
+  .playground-button:hover { background: var(--accent); }
+  .playground-button:disabled { opacity: 0.5; cursor: none; }
+  .playground-output {
+    border: 1px solid var(--line);
+    padding: 32px;
+    background: var(--bg-warm);
+    overflow: auto;
+    position: relative;
+  }
+  .playground-output-frame {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    border: none;
+    background: white;
+  }
+  .playground-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* Movement 6: The Door */
+  #close {
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 120px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .close-prompt {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.3;
+    margin-bottom: 60px;
+    max-width: 800px;
+    color: var(--ink-soft);
+  }
+  .door-input-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 16px;
+    transition: border-color 0.4s;
+  }
+  .door-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(40px, 5vw, 72px);
+    color: var(--ink);
+    cursor: none;
+    padding: 0;
+  }
+  .door-input::placeholder {
+    color: var(--ink-faded);
+    font-style: italic;
+  }
+  .door-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .door-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faded);
+  }
+  .door-send {
+    padding: 14px 32px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .door-send:hover {
+    background: var(--accent);
+    transform: translateX(4px);
+  }
+  .footer {
+    margin-top: 120px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-faded);
+    text-transform: uppercase;
+  }
+
+  /* Hidden console (the easter egg) */
+  .console {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: #0a0a0a;
+    color: #6ec1e4;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    overflow: hidden;
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1000;
+    border-top: 1px solid rgba(110, 193, 228, 0.3);
+  }
+  .console.open { height: 320px; }
+  .console-inner {
+    padding: 20px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .console-header {
+    color: #999;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .console-line { margin: 4px 0; }
+  .console-line .key { color: #c8553d; }
+  .console-line .val { color: #b6e3a4; }
+
+  /* Reveal animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 80px 20px 60px; }
+    .playground-stage { grid-template-columns: 1fr; }
+    .constellation { height: auto; min-height: 1200px; }
+    .project-card { position: relative; width: 100%; margin-bottom: 16px; left: auto !important; top: auto !important; transform: none !important; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+  <div class="loader-text">Atelier Nord — initializing</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loader-fill"></div></div>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <div class="logo">Atelier Nord</div>
+  <div class="nav-links">
+    <a href="#manifesto">Manifesto</a>
+    <a href="#work">Work</a>
+    <a href="#metrics">Live</a>
+    <a href="#playground">Playground</a>
+    <a href="#close">Contact</a>
+  </div>
+  <div class="nav-counter" id="nav-counter">∿ 0001</div>
+</nav>
+
+<!-- Movement I: Particle Identity -->
+<section id="hero">
+  <canvas id="particle-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-meta">Movement I — Particle identity</div>
+    <h1 class="hero-tagline">A studio for software<br>that feels considered.</h1>
+  </div>
+  <div class="hero-hint">Move your cursor →</div>
+</section>
+
+<!-- Movement II: Manifesto -->
+<section id="manifesto">
+  <div class="section-header">
+    <div class="section-number">II — Manifesto</div>
+    <div class="section-title">A typography that listens.</div>
+  </div>
+  <div class="manifesto-text" id="manifesto-text">
+    We build <em>quiet</em> products with sharp edges. Software that earns its weight, interfaces that breathe, and code that ages well. Most of what we make never asks for your attention — it just <em>works</em>, and you notice the absence when it's gone.
+  </div>
+</section>
+
+<!-- Movement III: The Crystal Ball -->
+<section id="work">
+  <div class="section-header">
+    <div class="section-number">III — Selected work</div>
+    <div class="section-title">A constellation of projects.</div>
+  </div>
+  <div class="constellation" id="constellation">
+    <!-- Cards injected by JS -->
+  </div>
+</section>
+
+<!-- Movement IV: Live Metrics -->
+<section id="metrics">
+  <div class="section-header">
+    <div class="section-number">IV — Operations / live</div>
+    <div class="section-title">Numbers that move.</div>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric">
+      <div class="metric-pulse"></div>
+      <div>
+        <div class="metric-label">Visitors right now</div>
+        <div class="metric-value" id="m-visitors">1</div>
+        <div class="metric-trend" id="m-visitors-trend">live</div>
+      </div>
+      <svg class="metric-spark" id="spark-1" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="metric">
+      <div class="metric-pulse"></div>
+      <div>
+        <div class="metric-label">Avg response time</div>
+        <div class="metric-value" id="m-response">42<span style="font-size: 24px; opacity: 0.5;">ms</span></div>
+        <div class="metric-trend" id="m-response-trend">↓ 12% week</div>
+      </div>
+      <svg class="metric-spark" id="spark-2" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="metric">
+      <div class="metric-pulse"></div>
+      <div>
+        <div class="metric-label">Uptime / 90 days</div>
+        <div class="metric-value" id="m-uptime">99.98<span style="font-size: 24px; opacity: 0.5;">%</span></div>
+        <div class="metric-trend">↑ 2 incidents resolved</div>
+      </div>
+      <svg class="metric-spark" id="spark-3" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="metric">
+      <div class="metric-pulse"></div>
+      <div>
+        <div class="metric-label">Lines deployed today</div>
+        <div class="metric-value" id="m-deploys">2,847</div>
+        <div class="metric-trend">17 commits, 3 reviewers</div>
+      </div>
+      <svg class="metric-spark" id="spark-4" viewBox="0 0 240 60" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- Movement V: Playground -->
+<section id="playground">
+  <div class="section-header">
+    <div class="section-number">V — The playground</div>
+    <div class="section-title">Type something. Watch it become.</div>
+  </div>
+  <div class="playground-stage">
+    <div class="playground-input-area">
+      <div class="playground-label">Prompt</div>
+      <textarea class="playground-prompt" id="prompt-input" placeholder="A pricing card for a tea subscription..." rows="6"></textarea>
+      <div class="playground-suggestions" id="suggestions">
+        <button class="suggestion" data-prompt="A weather card for a coastal town">Weather</button>
+        <button class="suggestion" data-prompt="A login form with a forgot-password link">Login</button>
+        <button class="suggestion" data-prompt="A pricing tier card for a SaaS product">Pricing</button>
+        <button class="suggestion" data-prompt="A music player widget">Player</button>
+        <button class="suggestion" data-prompt="A newsletter signup card">Newsletter</button>
+        <button class="suggestion" data-prompt="A user profile card">Profile</button>
+        <button class="suggestion" data-prompt="A recipe card for pasta">Recipe</button>
+      </div>
+      <button class="playground-button" id="generate-btn">Generate →</button>
+    </div>
+    <div class="playground-output" id="output-area">
+      <div class="playground-status" id="output-status">Idle — describe what you want</div>
+      <iframe class="playground-output-frame" id="output-frame" srcdoc="<style>body{margin:0;display:flex;align-items:center;justify-content:center;height:100vh;font-family:Georgia,serif;color:#999;font-style:italic;font-size:14px;background:white;}</style><div>The result will render here.</div>"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- Movement VI: The Door -->
+<section id="close">
+  <div class="section-header">
+    <div class="section-number">VI — The door</div>
+    <div class="section-title">Tell us what you're building.</div>
+  </div>
+  <div class="close-prompt" id="close-prompt">
+    No form fields. No drop-downs. Just sentences, like a real one.
+  </div>
+  <div class="door-input-wrap" id="door-wrap">
+    <input type="text" class="door-input" id="door-input" placeholder="We need a..." autocomplete="off">
+  </div>
+  <div class="door-actions">
+    <div class="door-counter" id="door-counter">0 / 280</div>
+    <button class="door-send" id="door-send">Send to Atelier →</button>
+  </div>
+  <div class="footer">
+    <div>Atelier Nord — Practiced in Stockholm, available everywhere.</div>
+    <div>Press <strong>~</strong> to inspect the machine.</div>
+  </div>
+</section>
+
+<!-- Hidden console -->
+<div class="console" id="console">
+  <div class="console-inner">
+    <div class="console-header">
+      <span>// inspect.js — what's running on this page</span>
+      <span>press ~ to close</span>
+    </div>
+    <div id="console-content"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SHARED STATE & CURSOR
+   ============================================================ */
+const state = {
+  mouseX: window.innerWidth / 2,
+  mouseY: window.innerHeight / 2,
+  scrollY: 0,
+  scrollVelocity: 0,
+  lastScrollY: 0,
+  lastScrollTime: Date.now(),
+  visitorId: Math.floor(Math.random() * 9999) + 1,
+};
+
+const cursor = document.querySelector('.cursor');
+const cursorRing = document.querySelector('.cursor-ring');
+let cursorRingX = state.mouseX, cursorRingY = state.mouseY;
+
+document.addEventListener('mousemove', (e) => {
+  state.mouseX = e.clientX;
+  state.mouseY = e.clientY;
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+function animateCursorRing() {
+  cursorRingX += (state.mouseX - cursorRingX) * 0.15;
+  cursorRingY += (state.mouseY - cursorRingY) * 0.15;
+  cursorRing.style.left = cursorRingX + 'px';
+  cursorRing.style.top = cursorRingY + 'px';
+  requestAnimationFrame(animateCursorRing);
+}
+animateCursorRing();
+
+document.querySelectorAll('a, button, .project-card, .suggestion, input, textarea').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.classList.add('hover');
+    cursorRing.classList.add('hover');
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.classList.remove('hover');
+    cursorRing.classList.remove('hover');
+  });
+});
+
+/* Visitor counter */
+document.getElementById('nav-counter').textContent = '∿ ' + String(state.visitorId).padStart(4, '0');
+
+/* ============================================================
+   MOVEMENT I: PARTICLE FIELD
+   ============================================================ */
+(function particleField() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  let particles = [];
+  let mouseX = -9999, mouseY = -9999;
+  const NUM_PARTICLES = window.innerWidth < 768 ? 1500 : 4000;
+
+  function resize() {
+    W = canvas.width = window.innerWidth * window.devicePixelRatio;
+    H = canvas.height = window.innerHeight * window.devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Generate "ATELIER NORD" target positions
+  function generateTextPositions() {
+    const off = document.createElement('canvas');
+    off.width = window.innerWidth;
+    off.height = window.innerHeight;
+    const octx = off.getContext('2d');
+    octx.fillStyle = 'white';
+    const fontSize = Math.min(window.innerWidth * 0.12, 180);
+    octx.font = `300 ${fontSize}px Fraunces, serif`;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText('Atelier Nord', window.innerWidth / 2, window.innerHeight / 2);
+    const data = octx.getImageData(0, 0, window.innerWidth, window.innerHeight).data;
+    const positions = [];
+    const step = 4;
+    for (let y = 0; y < window.innerHeight; y += step) {
+      for (let x = 0; x < window.innerWidth; x += step) {
+        const i = (y * window.innerWidth + x) * 4;
+        if (data[i + 3] > 128) {
+          positions.push({ x, y });
+        }
+      }
+    }
+    return positions;
+  }
+
+  let textPositions = generateTextPositions();
+
+  for (let i = 0; i < NUM_PARTICLES; i++) {
+    const tp = textPositions[i % textPositions.length];
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      tx: tp ? tp.x : window.innerWidth / 2,
+      ty: tp ? tp.y : window.innerHeight / 2,
+      vx: 0,
+      vy: 0,
+      size: Math.random() * 1.5 + 0.5,
+      hue: Math.random() * 30 + 20,
+    });
+  }
+
+  let formed = false;
+  let formTimer = 0;
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+    formTimer = 0;
+    formed = false;
+  });
+  canvas.addEventListener('mouseleave', () => {
+    mouseX = -9999; mouseY = -9999;
+  });
+
+  function animate() {
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.15)';
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+    formTimer++;
+    if (formTimer > 90) formed = true;
+
+    for (let p of particles) {
+      // Mouse repulsion
+      const dx = p.x - mouseX;
+      const dy = p.y - mouseY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120 && dist > 0) {
+        const force = (120 - dist) / 120;
+        p.vx += (dx / dist) * force * 1.2;
+        p.vy += (dy / dist) * force * 1.2;
+      }
+
+      if (formed) {
+        // Pull toward target
+        p.vx += (p.tx - p.x) * 0.02;
+        p.vy += (p.ty - p.y) * 0.02;
+      } else {
+        // Drift
+        p.vx += (Math.random() - 0.5) * 0.1;
+        p.vy += (Math.random() - 0.5) * 0.1;
+      }
+
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // Color: warm cream tones
+      ctx.fillStyle = `rgba(245, 243, 238, ${formed ? 0.8 : 0.4})`;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ============================================================
+   MOVEMENT II: TYPOGRAPHY THAT READS YOU
+   ============================================================ */
+(function manifestoType() {
+  const el = document.getElementById('manifesto-text');
+  const original = el.innerHTML;
+  // Wrap each word in a span (preserve <em>)
+  function wrapWords(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    function walk(node) {
+      const children = Array.from(node.childNodes);
+      for (const child of children) {
+        if (child.nodeType === 3) {
+          const words = child.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          for (const w of words) {
+            if (/^\s+$/.test(w)) {
+              frag.appendChild(document.createTextNode(w));
+            } else if (w.length) {
+              const span = document.createElement('span');
+              span.className = 'word';
+              span.textContent = w;
+              frag.appendChild(span);
+            }
+          }
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1) {
+          walk(child);
+        }
+      }
+    }
+    walk(tmp);
+    return tmp.innerHTML;
+  }
+  el.innerHTML = wrapWords(original);
+
+  const words = el.querySelectorAll('.word');
+
+  let scrollVel = 0;
+  let lastScroll = window.scrollY;
+  let lastTime = performance.now();
+
+  function update() {
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTime);
+    const cur = window.scrollY;
+    const v = (cur - lastScroll) / dt * 16;
+    scrollVel = scrollVel * 0.85 + v * 0.15;
+    lastScroll = cur;
+    lastTime = now;
+
+    const rect = el.getBoundingClientRect();
+    const inView = rect.top < window.innerHeight && rect.bottom > 0;
+
+    if (inView) {
+      const absVel = Math.min(Math.abs(scrollVel), 30);
+      const weightDelta = absVel * 8;
+      const skew = Math.sign(scrollVel) * Math.min(absVel * 0.3, 6);
+
+      words.forEach((w, i) => {
+        // Distance from cursor
+        const r = w.getBoundingClientRect();
+        const wx = r.left + r.width / 2;
+        const wy = r.top + r.height / 2;
+        const cdx = state.mouseX - wx;
+        const cdy = state.mouseY - wy;
+        const cdist = Math.sqrt(cdx * cdx + cdy * cdy);
+        const cursorInfluence = Math.max(0, 1 - cdist / 220);
+
+        const finalWeight = Math.min(900, 300 + weightDelta + cursorInfluence * 250);
+        const finalSkew = skew + (cursorInfluence > 0 ? Math.sin(performance.now() / 600 + i) * cursorInfluence * 2 : 0);
+
+        w.style.fontVariationSettings = `"opsz" 144, "wght" ${finalWeight}`;
+        w.style.transform = `translateY(${cursorInfluence * -3}px) skewX(${finalSkew}deg)`;
+      });
+    }
+
+    requestAnimationFrame(update);
+  }
+  update();
+})();
+
+/* ============================================================
+   MOVEMENT III: THE CONSTELLATION
+   ============================================================ */
+(function constellation() {
+  const projects = [
+    { id: 1, year: '2024', client: 'Halden Coastal', title: 'A booking system that breathes', desc: 'A reservation platform for a Norwegian fjord retreat. Calm UI, ruthless backend.', tags: ['React', 'PostgreSQL', 'Stripe'] },
+    { id: 2, year: '2024', client: 'Linnaeus Press', title: 'Reading software for slow people', desc: 'A reader app for long-form journalism. Optimized for attention, not scroll.', tags: ['Swift', 'CloudKit', 'Typography'] },
+    { id: 3, year: '2023', client: 'Frigg Logistics', title: 'A control room in your pocket', desc: 'Realtime fleet ops dashboard. Sub-second telemetry across 1,400 vehicles.', tags: ['WebSocket', 'D3', 'Rust'] },
+    { id: 4, year: '2023', client: 'Voss & Sons', title: 'A 90-year-old shop, online', desc: 'Heritage brand commerce site. Built to outlive trends and ship at speed.', tags: ['Next.js', 'Sanity', 'Edge'] },
+    { id: 5, year: '2025', client: 'Pronoun', title: 'AI without the carnival', desc: 'Document assistant for legal teams. The interface gets out of the way.', tags: ['LLM', 'RAG', 'Vector DB'] },
+    { id: 6, year: '2022', client: 'Skagen Sound', title: 'A label, in motion', desc: 'A record label\'s site that responds to the music currently playing in studio.', tags: ['Three.js', 'WebAudio', 'GLSL'] },
+  ];
+
+  const container = document.getElementById('constellation');
+
+  // Layout in scattered, painterly positions
+  const positions = [
+    { x: 4,  y: 0,  rot: -2 },
+    { x: 38, y: 8,  rot: 1.5 },
+    { x: 70, y: 2,  rot: -1 },
+    { x: 12, y: 38, rot: 2 },
+    { x: 48, y: 46, rot: -1.5 },
+    { x: 76, y: 40, rot: 1 },
+  ];
+
+  projects.forEach((p, i) => {
+    const pos = positions[i];
+    const card = document.createElement('div');
+    card.className = 'project-card reveal';
+    card.style.left = pos.x + '%';
+    card.style.top = pos.y + '%';
+    card.style.transform = `rotate(${pos.rot}deg)`;
+    card.dataset.baseRot = pos.rot;
+    card.innerHTML = `
+      <div class="project-meta"><span>${p.client}</span><span>${p.year}</span></div>
+      <div class="project-title">${p.title}</div>
+      <div class="project-desc">${p.desc}</div>
+      <div class="project-tags">
+        ${p.tags.map(t => `<span class="project-tag">${t}</span>`).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+
+    // Hover lift
+    card.addEventListener('mouseenter', () => {
+      card.style.transform = `rotate(0deg) scale(1.05) translateY(-8px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `rotate(${pos.rot}deg)`;
+    });
+  });
+
+  // Cursor proximity magnify
+  document.addEventListener('mousemove', (e) => {
+    const cards = container.querySelectorAll('.project-card');
+    cards.forEach(card => {
+      if (card.matches(':hover')) return;
+      const r = card.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const influence = Math.max(0, 1 - dist / 400);
+      const scale = 1 + influence * 0.04;
+      const rot = parseFloat(card.dataset.baseRot);
+      card.style.transform = `rotate(${rot}deg) scale(${scale})`;
+    });
+  });
+})();
+
+/* ============================================================
+   MOVEMENT IV: LIVE METRICS
+   ============================================================ */
+(function metrics() {
+  const visitorEl = document.getElementById('m-visitors');
+  const responseEl = document.getElementById('m-response');
+  const uptimeEl = document.getElementById('m-uptime');
+  const deploysEl = document.getElementById('m-deploys');
+  const visitorsTrendEl = document.getElementById('m-visitors-trend');
+
+  let visitors = Math.floor(Math.random() * 12) + 4;
+  let response = 42;
+  let deploys = 2847;
+  let uptime = 99.98;
+
+  visitorEl.textContent = visitors;
+
+  // Sparklines
+  function makeSpark(svgId, baseline, variance, color) {
+    const svg = document.getElementById(svgId);
+    const data = [];
+    for (let i = 0; i < 30; i++) {
+      data.push(baseline + (Math.random() - 0.5) * variance);
+    }
+    function render() {
+      const max = Math.max(...data);
+      const min = Math.min(...data);
+      const range = max - min || 1;
+      const points = data.map((v, i) => {
+        const x = (i / (data.length - 1)) * 240;
+        const y = 60 - ((v - min) / range) * 50 - 5;
+        return `${x},${y}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <polyline points="${points}" fill="none" stroke="${color}" stroke-width="1.5"/>
+        <polyline points="0,60 ${points} 240,60" fill="${color}" opacity="0.15"/>
+      `;
+    }
+    render();
+    return { data, render };
+  }
+
+  const spark1 = makeSpark('spark-1', 8, 6, '#c8553d');
+  const spark2 = makeSpark('spark-2', 42, 18, '#6ec1e4');
+  const spark3 = makeSpark('spark-3', 99.98, 0.04, '#b6e3a4');
+  const spark4 = makeSpark('spark-4', 2847, 800, '#e8b8a8');
+
+  function animateNumber(el, from, to, duration = 800, suffix = '') {
+    const start = performance.now();
+    function step() {
+      const t = Math.min(1, (performance.now() - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = from + (to - from) * eased;
+      if (suffix === 'ms') {
+        el.innerHTML = Math.round(val) + '<span style="font-size: 24px; opacity: 0.5;">ms</span>';
+      } else if (suffix === '%') {
+        el.innerHTML = val.toFixed(2) + '<span style="font-size: 24px; opacity: 0.5;">%</span>';
+      } else if (suffix === ',') {
+        el.textContent = Math.round(val).toLocaleString();
+      } else {
+        el.textContent = Math.round(val);
+      }
+      if (t < 1) requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  // Update loop
+  setInterval(() => {
+    const oldV = visitors;
+    visitors = Math.max(1, visitors + Math.floor(Math.random() * 5) - 2);
+    animateNumber(visitorEl, oldV, visitors);
+    spark1.data.shift();
+    spark1.data.push(visitors);
+    spark1.render();
+    visitorsTrendEl.textContent = visitors > oldV ? '↑ trending up' : visitors < oldV ? '↓ trending down' : 'stable';
+  }, 2200);
+
+  setInterval(() => {
+    const oldR = response;
+    response = Math.max(18, Math.min(80, response + (Math.random() - 0.5) * 12));
+    animateNumber(responseEl, oldR, response, 600, 'ms');
+    spark2.data.shift();
+    spark2.data.push(response);
+    spark2.render();
+  }, 1400);
+
+  setInterval(() => {
+    const oldD = deploys;
+    deploys += Math.floor(Math.random() * 80);
+    animateNumber(deploysEl, oldD, deploys, 800, ',');
+    spark4.data.shift();
+    spark4.data.push(deploys);
+    spark4.render();
+  }, 4000);
+
+  setInterval(() => {
+    const oldU = uptime;
+    uptime = 99.95 + Math.random() * 0.05;
+    animateNumber(uptimeEl, oldU, uptime, 600, '%');
+    spark3.data.shift();
+    spark3.data.push(uptime);
+    spark3.render();
+  }, 5000);
+})();
+
+/* ============================================================
+   MOVEMENT V: COMPONENT COMPOSER
+   A library of editorial UI components, keyed by category.
+   Renders instantly. No backend, no API, no setup.
+   ============================================================ */
+(function playground() {
+  const promptInput = document.getElementById('prompt-input');
+  const generateBtn = document.getElementById('generate-btn');
+  const outputFrame = document.getElementById('output-frame');
+  const outputStatus = document.getElementById('output-status');
+  const suggestions = document.getElementById('suggestions');
+
+  // Curated component library — used when no proxy is reachable.
+  // Each component is a complete, polished HTML page in the editorial style.
+  const CURATED = {
+    'weather card': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:380px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:36px;}
+.location{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#8a8580;margin-bottom:8px;}
+.city{font-family:Georgia,serif;font-size:32px;font-weight:300;letter-spacing:-0.02em;margin:0 0 32px;font-style:italic;}
+.temp{font-family:Georgia,serif;font-size:96px;font-weight:300;line-height:1;margin:0;letter-spacing:-0.04em;}
+.temp .deg{font-size:40px;color:#c8553d;vertical-align:top;}
+.condition{font-style:italic;color:#4a4a4a;margin:8px 0 32px;}
+.detail{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(0,0,0,0.06);font-size:13px;}
+.detail span:first-child{color:#8a8580;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;}
+</style></head><body><div class="card">
+<div class="location">59.3293° N, 18.0686° E</div>
+<h1 class="city">Stockholm</h1>
+<div class="temp">12<span class="deg">°</span></div>
+<div class="condition">Overcast, with intermittent grace</div>
+<div class="detail"><span>Feels like</span><span>9°</span></div>
+<div class="detail"><span>Humidity</span><span>78%</span></div>
+<div class="detail"><span>Wind</span><span>14 km/h NE</span></div>
+<div class="detail"><span>Sunset</span><span>21:42</span></div>
+</div></body></html>`,
+
+    'login form': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.form{max-width:400px;width:100%;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:48px 40px;}
+.logo{font-family:Georgia,serif;font-size:22px;font-style:italic;margin-bottom:8px;}
+.subtitle{font-size:13px;color:#8a8580;margin-bottom:36px;}
+label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#8a8580;margin-bottom:8px;margin-top:20px;}
+input{width:100%;padding:12px 0;border:none;border-bottom:1px solid rgba(0,0,0,0.2);background:transparent;font-size:16px;font-family:Georgia,serif;outline:none;box-sizing:border-box;transition:border 0.3s;}
+input:focus{border-color:#c8553d;}
+button{width:100%;padding:14px;background:#1a1a1a;color:#f5f3ee;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-top:32px;cursor:pointer;transition:background 0.2s;}
+button:hover{background:#c8553d;}
+.forgot{display:block;text-align:right;font-size:12px;color:#8a8580;text-decoration:none;font-style:italic;margin-top:12px;}
+</style></head><body><div class="form">
+<div class="logo">Welcome back.</div>
+<div class="subtitle">Sign in to continue your work.</div>
+<label>Email</label><input type="email" value="anders@atelier.no">
+<label>Password</label><input type="password" value="••••••••••">
+<a class="forgot" href="#">Forgot your password?</a>
+<button>Sign in →</button>
+</div></body></html>`,
+
+    'pricing card': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:380px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:48px 40px;position:relative;}
+.tier{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#c8553d;margin-bottom:12px;}
+.name{font-family:Georgia,serif;font-size:36px;font-weight:300;font-style:italic;letter-spacing:-0.02em;margin:0 0 8px;}
+.tag{font-size:14px;color:#8a8580;font-style:italic;margin-bottom:32px;}
+.price{font-family:Georgia,serif;font-size:64px;font-weight:300;line-height:1;letter-spacing:-0.03em;margin:0;}
+.price .currency{font-size:24px;color:#8a8580;vertical-align:top;}
+.price .period{font-size:14px;color:#8a8580;font-style:italic;margin-left:8px;}
+.divider{height:1px;background:rgba(0,0,0,0.08);margin:32px 0;}
+.feature{display:flex;align-items:flex-start;gap:12px;font-size:14px;margin:14px 0;line-height:1.5;}
+.feature::before{content:"—";color:#c8553d;font-weight:500;}
+button{width:100%;padding:16px;background:#1a1a1a;color:#f5f3ee;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;margin-top:32px;cursor:pointer;transition:background 0.2s;}
+button:hover{background:#c8553d;}
+</style></head><body><div class="card">
+<div class="tier">Studio plan</div>
+<h1 class="name">Practitioner</h1>
+<div class="tag">For working teams who need range and depth.</div>
+<div class="price"><span class="currency">$</span>48<span class="period">/ month</span></div>
+<div class="divider"></div>
+<div class="feature">Unlimited projects, archived forever</div>
+<div class="feature">Real-time collaboration with up to 12 teammates</div>
+<div class="feature">Priority support, answered by humans</div>
+<div class="feature">Export everything, anytime, no fee</div>
+<button>Begin a 14-day trial →</button>
+</div></body></html>`,
+
+    'music player': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.player{max-width:400px;width:100%;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:32px;}
+.cover{aspect-ratio:1;background:linear-gradient(135deg,#c8553d 0%,#1a1a1a 100%);margin-bottom:24px;position:relative;overflow:hidden;transition:transform 0.4s;}
+.cover.playing{animation:spin 8s linear infinite;}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.cover::after{content:"";position:absolute;inset:20%;border:1px solid rgba(245,243,238,0.4);border-radius:50%;}
+.cover::before{content:"";position:absolute;top:50%;left:50%;width:8px;height:8px;background:#f5f3ee;border-radius:50%;transform:translate(-50%,-50%);z-index:2;}
+.label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#8a8580;margin-bottom:8px;}
+.track{font-family:Georgia,serif;font-size:24px;font-style:italic;font-weight:300;margin:0 0 4px;letter-spacing:-0.01em;}
+.artist{font-size:14px;color:#4a4a4a;margin-bottom:20px;}
+.scrubber{height:2px;background:rgba(0,0,0,0.1);margin:8px 0;position:relative;cursor:pointer;}
+.fill{position:absolute;left:0;top:0;width:0%;height:100%;background:#c8553d;transition:width 0.1s linear;}
+.thumb{position:absolute;left:0%;top:-3px;width:8px;height:8px;background:#c8553d;border-radius:50%;transition:left 0.1s linear;}
+.times{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:#8a8580;letter-spacing:0.1em;}
+.controls{display:flex;justify-content:center;align-items:center;gap:32px;margin-top:24px;}
+.btn{background:none;border:none;cursor:pointer;font-size:16px;color:#1a1a1a;padding:8px;}
+.btn:hover{color:#c8553d;}
+.play{width:52px;height:52px;border-radius:50%;background:#1a1a1a;color:#f5f3ee;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.play:hover{background:#c8553d;color:#f5f3ee;}
+.dl{display:block;text-align:center;margin-top:20px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8a8580;text-decoration:none;}
+.dl:hover{color:#c8553d;}
+</style></head><body><div class="player">
+<div class="cover" id="cover"></div>
+<div class="label">Now playing — In studio</div>
+<h1 class="track">An die schönen blauen Donau</h1>
+<div class="artist">J. Strauss II — opening</div>
+<div class="scrubber" id="scrubber"><div class="fill" id="fill"></div><div class="thumb" id="thumb"></div></div>
+<div class="times"><span id="cur">0:00</span><span id="tot">0:21</span></div>
+<div class="controls">
+<button class="btn" title="Restart" onclick="restart()">⤺</button>
+<button class="btn play" id="playBtn" onclick="toggle()">▶</button>
+<button class="btn" title="Mute" id="muteBtn" onclick="mute()">♪</button>
+</div>
+<a class="dl" href="blue-danube.mid" download>↓ Download MIDI file</a>
+<script>
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const masterGain = ctx.createGain();
+masterGain.gain.value = 0.3;
+masterGain.connect(ctx.destination);
+
+const Q = 0.5, H = 1.0, DH = 1.5;
+const score = [
+  [62, Q, 0.5], [66, Q, 0.55], [69, Q, 0.6],
+  [69, DH, 0.7],
+  [74, Q, 0.75], ['rest', Q], [74, Q, 0.65], ['rest', Q],
+  [73, Q, 0.7], [71, Q, 0.65], [69, Q, 0.6],
+  [66, Q, 0.6], [69, Q, 0.65], [74, Q, 0.7],
+  [74, DH, 0.75],
+  [73, Q, 0.65], [71, Q, 0.6], [69, Q, 0.55],
+  [66, DH, 0.6],
+  [62, Q, 0.55], [66, Q, 0.6], [69, Q, 0.65],
+  [69, DH, 0.7],
+  [74, Q, 0.75], ['rest', Q], [74, Q, 0.7], ['rest', Q],
+  [73, Q, 0.7], [71, Q, 0.65], [69, Q, 0.6],
+  [66, Q, 0.6], [69, Q, 0.65], [62, H, 0.7]
+];
+const totalDur = score.reduce((s, n) => s + n[1], 0);
+
+let activeNotes = [];
+let startTime = 0;
+let pausedAt = 0;
+let isPlaying = false;
+let muted = false;
+let raf;
+
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function playNote(freq, when, dur, vel) {
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc1.type = 'sawtooth'; osc1.frequency.value = freq;
+  osc2.type = 'triangle'; osc2.frequency.value = freq * 2;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 1800;
+  filter.Q.value = 1.5;
+  osc1.connect(filter); osc2.connect(filter);
+  filter.connect(gain); gain.connect(masterGain);
+  gain.gain.setValueAtTime(0, when);
+  gain.gain.linearRampToValueAtTime(vel * 0.3, when + 0.05);
+  gain.gain.linearRampToValueAtTime(vel * 0.2, when + dur * 0.4);
+  gain.gain.linearRampToValueAtTime(0, when + dur * 0.95);
+  osc1.start(when); osc2.start(when);
+  osc1.stop(when + dur); osc2.stop(when + dur);
+  activeNotes.push(osc1, osc2);
+}
+
+function schedule(fromTime) {
+  let t = ctx.currentTime + 0.05;
+  let elapsed = 0;
+  for (const [n, dur, vel] of score) {
+    if (elapsed + dur > fromTime) {
+      const noteStart = t + Math.max(0, elapsed - fromTime);
+      if (n !== 'rest') playNote(midiToFreq(n), noteStart, dur, vel);
+    }
+    elapsed += dur;
+    if (elapsed > fromTime) t = ctx.currentTime + 0.05 + (elapsed - fromTime);
+  }
+  // simpler: just schedule from beginning offset
+  stopAll();
+  let when = ctx.currentTime + 0.05;
+  let cursor = 0;
+  for (const item of score) {
+    const dur = item[1];
+    if (cursor + dur > fromTime) {
+      const offset = Math.max(0, fromTime - cursor);
+      const playDur = dur - offset;
+      if (item[0] !== 'rest') {
+        playNote(midiToFreq(item[0]), when, playDur, item[2]);
+      }
+      when += playDur;
+    }
+    cursor += dur;
+  }
+}
+
+function stopAll() {
+  for (const n of activeNotes) { try { n.stop(); } catch(e){} }
+  activeNotes = [];
+}
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function tick() {
+  if (!isPlaying) return;
+  const elapsed = pausedAt + (ctx.currentTime - startTime);
+  if (elapsed >= totalDur) {
+    isPlaying = false;
+    pausedAt = 0;
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('cover').classList.remove('playing');
+    document.getElementById('fill').style.width = '0%';
+    document.getElementById('thumb').style.left = '0%';
+    document.getElementById('cur').textContent = '0:00';
+    return;
+  }
+  const pct = (elapsed / totalDur) * 100;
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('thumb').style.left = pct + '%';
+  document.getElementById('cur').textContent = fmt(elapsed);
+  raf = requestAnimationFrame(tick);
+}
+
+function toggle() {
+  if (ctx.state === 'suspended') ctx.resume();
+  if (isPlaying) {
+    pausedAt += ctx.currentTime - startTime;
+    stopAll();
+    isPlaying = false;
+    cancelAnimationFrame(raf);
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('cover').classList.remove('playing');
+  } else {
+    startTime = ctx.currentTime;
+    schedule(pausedAt);
+    isPlaying = true;
+    document.getElementById('playBtn').textContent = '❚❚';
+    document.getElementById('cover').classList.add('playing');
+    tick();
+  }
+}
+
+function restart() {
+  stopAll();
+  pausedAt = 0;
+  if (isPlaying) {
+    startTime = ctx.currentTime;
+    schedule(0);
+    tick();
+  } else {
+    document.getElementById('fill').style.width = '0%';
+    document.getElementById('thumb').style.left = '0%';
+    document.getElementById('cur').textContent = '0:00';
+  }
+}
+
+function mute() {
+  muted = !muted;
+  masterGain.gain.value = muted ? 0 : 0.3;
+  document.getElementById('muteBtn').textContent = muted ? '♪̸' : '♪';
+}
+
+document.getElementById('scrubber').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  pausedAt = pct * totalDur;
+  if (isPlaying) {
+    stopAll();
+    startTime = ctx.currentTime;
+    schedule(pausedAt);
+  } else {
+    document.getElementById('fill').style.width = (pct * 100) + '%';
+    document.getElementById('thumb').style.left = (pct * 100) + '%';
+    document.getElementById('cur').textContent = fmt(pausedAt);
+  }
+});
+<\/script>
+</div></body></html>`,
+
+    'newsletter': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:420px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:48px 40px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#c8553d;margin-bottom:16px;}
+h1{font-family:Georgia,serif;font-size:30px;font-weight:300;font-style:italic;letter-spacing:-0.02em;margin:0 0 16px;line-height:1.2;}
+p{font-size:14px;line-height:1.7;color:#4a4a4a;margin:0 0 28px;}
+.row{display:flex;border:1px solid rgba(0,0,0,0.15);}
+input{flex:1;padding:14px 16px;border:none;background:transparent;font-size:14px;font-family:Georgia,serif;outline:none;}
+button{padding:14px 20px;background:#1a1a1a;color:#f5f3ee;border:none;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;}
+button:hover{background:#c8553d;}
+.foot{margin-top:20px;font-size:11px;color:#8a8580;font-style:italic;}
+</style></head><body><div class="card">
+<div class="eyebrow">Field notes — issue 47</div>
+<h1>A letter, twice a month, on craft and quiet things.</h1>
+<p>Reading recommendations, studio updates, the occasional essay. No tracking, no growth hacks, no hot takes. About 1,400 words each issue.</p>
+<div class="row"><input placeholder="your@email.com"><button>Subscribe</button></div>
+<div class="foot">2,847 readers. Unsubscribe anytime, no hard feelings.</div>
+</div></body></html>`,
+
+    'profile': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:380px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:40px;text-align:center;}
+.avatar{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#c8553d,#1a1a1a);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;color:#f5f3ee;font-family:Georgia,serif;font-size:32px;font-style:italic;}
+.name{font-family:Georgia,serif;font-size:24px;font-style:italic;font-weight:300;margin:0 0 4px;letter-spacing:-0.01em;}
+.role{font-size:13px;color:#8a8580;font-style:italic;margin-bottom:24px;}
+.stats{display:flex;justify-content:space-around;padding:20px 0;border-top:1px solid rgba(0,0,0,0.08);border-bottom:1px solid rgba(0,0,0,0.08);margin-bottom:24px;}
+.stat{text-align:center;}
+.stat .n{font-family:Georgia,serif;font-size:22px;font-weight:300;display:block;}
+.stat .l{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#8a8580;margin-top:4px;}
+.bio{font-size:13px;line-height:1.7;color:#4a4a4a;margin-bottom:24px;}
+button{padding:12px 24px;background:#1a1a1a;color:#f5f3ee;border:none;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;}
+button:hover{background:#c8553d;}
+</style></head><body><div class="card">
+<div class="avatar">M</div>
+<h1 class="name">Marit Lindqvist</h1>
+<div class="role">Type designer, Stockholm</div>
+<div class="stats">
+<div class="stat"><span class="n">14</span><span class="l">Faces</span></div>
+<div class="stat"><span class="n">8</span><span class="l">Years</span></div>
+<div class="stat"><span class="n">3</span><span class="l">Awards</span></div>
+</div>
+<p class="bio">Working primarily in Latin and Cyrillic. Currently obsessed with optical sizing and reading rhythms.</p>
+<button>Follow her work →</button>
+</div></body></html>`,
+
+    'recipe': `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:420px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:40px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#c8553d;margin-bottom:12px;}
+h1{font-family:Georgia,serif;font-size:30px;font-weight:300;font-style:italic;letter-spacing:-0.02em;margin:0 0 8px;line-height:1.15;}
+.note{font-size:13px;color:#8a8580;font-style:italic;margin-bottom:24px;}
+.meta{display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid rgba(0,0,0,0.08);border-bottom:1px solid rgba(0,0,0,0.08);margin-bottom:24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8a8580;}
+h2{font-family:Georgia,serif;font-size:14px;font-weight:500;margin:0 0 12px;letter-spacing:0.05em;text-transform:uppercase;}
+ul{padding-left:0;list-style:none;margin:0 0 24px;}
+li{padding:6px 0;font-size:14px;color:#4a4a4a;border-bottom:1px dotted rgba(0,0,0,0.1);display:flex;justify-content:space-between;}
+li span:last-child{color:#8a8580;font-style:italic;}
+</style></head><body><div class="card">
+<div class="eyebrow">Slow weeknight, serves two</div>
+<h1>Brown butter pasta with sage</h1>
+<div class="note">A 12-minute dish you can make on autopilot — but worth slowing down for.</div>
+<div class="meta"><span>15 min</span><span>Easy</span><span>2 portions</span></div>
+<h2>Ingredients</h2>
+<ul>
+<li><span>Tagliatelle</span><span>200 g</span></li>
+<li><span>Unsalted butter</span><span>80 g</span></li>
+<li><span>Fresh sage leaves</span><span>16</span></li>
+<li><span>Parmigiano</span><span>40 g</span></li>
+<li><span>Black pepper, sea salt</span><span>to taste</span></li>
+</ul>
+</div></body></html>`,
+
+    // Generic fallback — clean editorial card
+    '_default': (prompt) => `<!DOCTYPE html><html><head><style>
+body{margin:0;background:#f5f3ee;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.card{max-width:420px;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:48px 40px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#c8553d;margin-bottom:16px;}
+h1{font-family:Georgia,serif;font-size:32px;font-weight:300;font-style:italic;letter-spacing:-0.02em;margin:0 0 16px;line-height:1.2;}
+p{font-size:14px;line-height:1.7;color:#4a4a4a;margin:0 0 24px;}
+.divider{height:1px;background:rgba(0,0,0,0.08);margin:24px 0;}
+.meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8a8580;margin-bottom:24px;}
+button{padding:14px 24px;background:#1a1a1a;color:#f5f3ee;border:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;}
+button:hover{background:#c8553d;}
+</style></head><body><div class="card">
+<div class="eyebrow">Composition — sample</div>
+<h1>${prompt.slice(0,90).replace(/[<>]/g,'')}</h1>
+<p>A starting point. Replace this content with your own copy, swap the typography to match your brand, and use the layout pattern as a foundation. Built with semantic HTML, system fonts, and zero dependencies.</p>
+<div class="divider"></div>
+<div class="meta"><span>Atelier Nord</span><span>Sample 01</span></div>
+<button>Continue →</button>
+</div></body></html>`
+  };
+
+  function pickCurated(prompt) {
+    const p = prompt.toLowerCase();
+    if (/weather|temperature|forecast|climate/.test(p)) return CURATED['weather card'];
+    if (/login|sign in|sign-in|auth|password/.test(p)) return CURATED['login form'];
+    if (/pricing|tier|plan|subscription|saas/.test(p)) return CURATED['pricing card'];
+    if (/music|player|song|track|audio|album/.test(p)) return CURATED['music player'];
+    if (/newsletter|subscribe|email signup|mailing/.test(p)) return CURATED['newsletter'];
+    if (/profile|user card|bio|about me|team member/.test(p)) return CURATED['profile'];
+    if (/recipe|cooking|ingredient|dish|food/.test(p)) return CURATED['recipe'];
+    return CURATED['_default'](prompt);
+  }
+
+  suggestions.addEventListener('click', (e) => {
+    if (e.target.classList.contains('suggestion')) {
+      promptInput.value = e.target.dataset.prompt;
+      promptInput.focus();
+    }
+  });
+
+  function generate() {
+    const prompt = promptInput.value.trim();
+    if (!prompt) {
+      promptInput.focus();
+      return;
+    }
+    generateBtn.disabled = true;
+    generateBtn.textContent = 'Composing...';
+
+    // Cycle through composing states for tactile feedback
+    const states = ['◌ Parsing intent', '◌ Selecting layout', '◌ Setting type', '◌ Composing'];
+    let i = 0;
+    outputStatus.textContent = states[0];
+    const interval = setInterval(() => {
+      i = (i + 1) % states.length;
+      outputStatus.textContent = states[i];
+    }, 280);
+
+    // Small delay so the composition feels deliberate, not instant
+    const delay = 900 + Math.random() * 600;
+    setTimeout(() => {
+      clearInterval(interval);
+      const html = pickCurated(prompt);
+      outputFrame.srcdoc = html;
+      outputStatus.textContent = '✓ Composed in ' + (delay / 1000).toFixed(2) + 's';
+      generateBtn.disabled = false;
+      generateBtn.textContent = 'Generate →';
+    }, delay);
+  }
+
+  generateBtn.addEventListener('click', generate);
+  promptInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generate();
+  });
+})();
+
+/* ============================================================
+   MOVEMENT VI: THE DOOR
+   ============================================================ */
+(function door() {
+  const input = document.getElementById('door-input');
+  const counter = document.getElementById('door-counter');
+  const wrap = document.getElementById('door-wrap');
+  const send = document.getElementById('door-send');
+  const closePrompt = document.getElementById('close-prompt');
+
+  // Sentiment colors based on word count + content
+  const moods = [
+    { hex: '#1a1a1a', accent: '#c8553d' }, // neutral
+    { hex: '#2a3d2a', accent: '#7da87d' }, // calm/positive
+    { hex: '#3d2a2a', accent: '#c8553d' }, // urgent
+    { hex: '#2a2a3d', accent: '#6e8acf' }, // exploratory
+  ];
+
+  input.addEventListener('input', () => {
+    const v = input.value;
+    const len = v.length;
+    counter.textContent = `${len} / 280`;
+
+    // Border weight grows with length
+    const intensity = Math.min(1, len / 100);
+    wrap.style.borderColor = `rgba(26, 26, 26, ${0.2 + intensity * 0.8})`;
+    wrap.style.borderBottomWidth = (1 + intensity * 2) + 'px';
+
+    // Color shifts based on words
+    const lower = v.toLowerCase();
+    let mood = 0;
+    if (/(beautiful|love|excited|wonderful|happy)/.test(lower)) mood = 1;
+    else if (/(urgent|asap|now|today|fast|quick)/.test(lower)) mood = 2;
+    else if (/(maybe|exploring|considering|thinking|wonder)/.test(lower)) mood = 3;
+
+    document.body.style.transition = 'background 1.2s ease';
+    document.body.style.background = mood === 1 ? '#eef0e8' : mood === 2 ? '#f0e8e6' : mood === 3 ? '#e8eaf0' : '#f5f3ee';
+
+    if (len > 280) {
+      input.value = v.slice(0, 280);
+    }
+  });
+
+  let sending = false;
+  send.addEventListener('click', () => {
+    if (sending) return;
+    if (!input.value.trim()) {
+      input.focus();
+      input.placeholder = "Tell us something first.";
+      return;
+    }
+    sending = true;
+
+    // The collapse-to-light effect
+    const overlay = document.createElement('div');
+    overlay.id = 'door-overlay';
+    overlay.style.cssText = `
+      position: fixed; inset: 0; background: var(--bg);
+      z-index: 9999; display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.6s; cursor: pointer;
+    `;
+    overlay.innerHTML = `
+      <button id="overlay-close" style="position: absolute; top: 24px; right: 24px; background: #1a1a1a; color: #f5f3ee; border: none; padding: 14px 22px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; z-index: 2;">Close  ×</button>
+      <div style="text-align: center; max-width: 600px; padding: 0 40px; pointer-events: none;">
+        <div style="width: 4px; height: 4px; background: #1a1a1a; border-radius: 50%; margin: 0 auto 32px; animation: expand 1.2s ease forwards;"></div>
+        <div style="font-family: 'Fraunces', serif; font-style: italic; font-size: 36px; opacity: 0; animation: fadeIn 0.8s ease 0.6s forwards; line-height: 1.3; margin-bottom: 16px;">Received. We'll be in touch.</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #8a8580; opacity: 0; animation: fadeIn 0.8s ease 1s forwards;">— ATELIER NORD</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: #8a8580; margin-top: 64px; opacity: 0; animation: fadeIn 0.8s ease 1.4s forwards;">Click anywhere or press <strong style="color:#1a1a1a;">Esc</strong> to return</div>
+      </div>
+      <style>
+        @keyframes expand { 0% { transform: scale(1); } 100% { transform: scale(60); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        #overlay-close:hover { background: #c8553d; }
+      </style>
+    `;
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.style.opacity = '1');
+
+    // Multiple ways to close — button, click anywhere, Escape
+    function closeOverlay() {
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.remove();
+        input.value = '';
+        counter.textContent = '0 / 280';
+        document.body.style.background = '#f5f3ee';
+        wrap.style.borderColor = 'rgba(26, 26, 26, 1)';
+        wrap.style.borderBottomWidth = '1px';
+        sending = false;
+        document.removeEventListener('keydown', escHandler);
+      }, 600);
+    }
+    function escHandler(e) {
+      if (e.key === 'Escape' || e.key === 'Enter') closeOverlay();
+    }
+    document.addEventListener('keydown', escHandler);
+    overlay.querySelector('#overlay-close').addEventListener('click', (e) => { e.stopPropagation(); closeOverlay(); });
+    overlay.addEventListener('click', closeOverlay);  // click anywhere on overlay
+  });
+})();
+
+/* ============================================================
+   THE HIDDEN CONSOLE — press ~
+   ============================================================ */
+(function devConsole() {
+  const console_ = document.getElementById('console');
+  const content = document.getElementById('console-content');
+  let open = false;
+
+  function update() {
+    if (!open) return;
+    const lines = [
+      ['cursor.x', state.mouseX.toFixed(0)],
+      ['cursor.y', state.mouseY.toFixed(0)],
+      ['scroll.y', window.scrollY.toFixed(0)],
+      ['viewport', `${window.innerWidth} × ${window.innerHeight}`],
+      ['visitor.id', '#' + String(state.visitorId).padStart(4, '0')],
+      ['particles.count', window.innerWidth < 768 ? '1500' : '4000'],
+      ['fps.current', estimateFPS().toFixed(0)],
+      ['movement.active', currentMovement()],
+      ['theme', 'editorial / light / cream'],
+      ['stack', 'vanilla js · canvas 2d · variable fonts · anthropic api'],
+      ['build', 'atelier_nord_v1.0_' + new Date().toISOString().slice(0,10)],
+    ];
+    content.innerHTML = lines.map(([k, v]) =>
+      `<div class="console-line"><span class="key">${k.padEnd(20)}</span> <span class="val">${v}</span></div>`
+    ).join('');
+    requestAnimationFrame(update);
+  }
+
+  let frames = 0, lastTime = performance.now(), fps = 60;
+  function estimateFPS() {
+    frames++;
+    const now = performance.now();
+    if (now - lastTime >= 1000) {
+      fps = frames * 1000 / (now - lastTime);
+      frames = 0;
+      lastTime = now;
+    }
+    return fps;
+  }
+  setInterval(estimateFPS, 16);
+
+  function currentMovement() {
+    const sections = ['hero', 'manifesto', 'work', 'metrics', 'playground', 'close'];
+    const names = ['I particle', 'II type', 'III work', 'IV metrics', 'V playground', 'VI door'];
+    for (let i = 0; i < sections.length; i++) {
+      const r = document.getElementById(sections[i]).getBoundingClientRect();
+      if (r.top <= window.innerHeight / 2 && r.bottom >= window.innerHeight / 2) {
+        return names[i];
+      }
+    }
+    return '—';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '~' || e.key === '`') {
+      open = !open;
+      console_.classList.toggle('open');
+      if (open) update();
+    }
+    if (e.key === 'Escape' && open) {
+      open = false;
+      console_.classList.remove('open');
+    }
+  });
+})();
+
+/* ============================================================
+   REVEAL ANIMATIONS ON SCROLL
+   ============================================================ */
+(function revealOnScroll() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+})();
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+(function loader() {
+  const loader = document.getElementById('loader');
+  const fill = document.getElementById('loader-fill');
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 18 + 8;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
+      setTimeout(() => loader.classList.add('hidden'), 400);
+    }
+    fill.style.width = progress + '%';
+  }, 120);
+})();
+
+</script>
+</body>
+</html>
